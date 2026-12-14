@@ -1,0 +1,224 @@
+:root {
+  --night: #0b0a09;
+  --cream: #f1e8d4;
+  --cream-dim: rgba(241, 232, 212, 0.62);
+  --warm: #ffb070;
+  --blue: #1f3266;
+  --bordeaux: #7b1e2c;
+  --gutter: clamp(16px, 4vw, 48px);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --font-ui: "Familjen Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--night); }
+body {
+  margin: 0;
+  color: var(--cream);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.skip {
+  position: fixed; left: 8px; top: -60px; z-index: 10;
+  padding: 8px 12px; background: var(--cream); color: var(--night);
+}
+.skip:focus { top: 8px; }
+:focus-visible { outline: 2px solid var(--warm); outline-offset: 3px; }
+
+.scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.scene-fallback {
+  position: fixed; inset: 0; display: none; place-items: center;
+  color: var(--cream-dim); font-family: var(--font-mono); font-size: 13px;
+}
+.no-webgl .scene-fallback { display: grid; }
+
+.top {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 3;
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 20px var(--gutter);
+  font-size: 13px; letter-spacing: 0.02em;
+  pointer-events: none;
+}
+.top__mark { font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; }
+.top__note { color: var(--cream-dim); font-family: var(--font-mono); font-size: 11px; }
+
+/* copy layers: fixed, opacity set from JS */
+.story { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+.chapter {
+  position: absolute;
+  left: var(--gutter);
+  top: 50%;
+  width: min(34vw, 440px);
+  transform: translateY(-50%);
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity, transform;
+}
+.chapter__kicker {
+  margin: 0 0 16px;
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em;
+  color: var(--warm); text-transform: uppercase;
+}
+.chapter__title {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(36px, 4.4vw, 68px);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.chapter--hero .chapter__title { font-size: clamp(52px, 7vw, 112px); }
+.chapter__text {
+  margin: 20px 0 0;
+  max-width: 34ch;
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.45;
+  color: var(--cream-dim);
+}
+.hint {
+  margin: 48px 0 0;
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--cream-dim);
+}
+.hint span { display: inline-block; animation: nudge 1.8s var(--ease-in-out) infinite; }
+@keyframes nudge { 50% { transform: translateY(5px); } }
+
+.callouts, .steps { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 14px; }
+.callouts li {
+  display: grid; gap: 2px;
+  padding-left: 14px; border-left: 1px solid rgba(255, 176, 112, 0.5);
+  font-size: 15px; color: var(--cream-dim);
+  transform: translateX(calc(var(--k, 1) * -24px));
+  transition: none;
+}
+.callouts b { color: var(--cream); font-weight: 600; }
+.steps li { display: flex; gap: 14px; font-size: 15px; line-height: 1.4; color: var(--cream-dim); }
+.steps span { font-family: var(--font-mono); font-size: 12px; color: var(--warm); padding-top: 2px; }
+.steps code { font-family: var(--font-mono); font-size: 13px; color: var(--cream); }
+
+.hud {
+  position: fixed; right: var(--gutter); bottom: 24px; z-index: 3;
+  display: grid; grid-template-columns: auto auto; gap: 6px 12px; align-items: baseline;
+  font-family: var(--font-mono); font-size: 11px; color: var(--cream-dim);
+}
+.hud__value { color: var(--cream); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
+.hud__bar { grid-column: 1 / -1; height: 1px; background: rgba(241, 232, 212, 0.18); }
+.hud__fill { display: block; height: 100%; width: 0; background: var(--warm); }
+
+.foot {
+  position: fixed; left: var(--gutter); bottom: 24px; z-index: 3;
+  max-width: 46ch;
+  font-size: 11px; line-height: 1.4; color: rgba(241, 232, 212, 0.4);
+}
+
+.spacer { height: 1855.5vh; } /* 1500vh for 0–100 % of the story, ×1.237: the finale and outro run to 123.7 */
+/* the last beat: the scene goes to black (opacity from the timeline) */
+.end-fade { position: fixed; inset: 0; z-index: 1; background: #000; opacity: 0; pointer-events: none; }
+
+@media (max-width: 768px) {
+  .chapter {
+    top: auto; bottom: 88px; transform: none;
+    width: auto; right: var(--gutter);
+  }
+  .chapter__title { font-size: clamp(32px, 9vw, 44px); }
+  .chapter--hero .chapter__title { font-size: clamp(44px, 13vw, 64px); }
+  .chapter__text { font-size: 15px; margin-top: 12px; }
+  .hint { margin-top: 20px; }
+  .callouts, .steps { margin-top: 16px; gap: 8px; }
+  .callouts li, .steps li { font-size: 13px; }
+  .foot { display: none; }
+  .hud { bottom: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint span { animation: none; }
+}
+
+.foot a { color: inherit; pointer-events: auto; }
+
+/* Lenis smooth scroll */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* free play: over the phone's screen the cursor becomes the touch circle drawn in the scene */
+body.on-screen, body.on-screen * { cursor: none; }
+
+/* ---------- intro: the page arrives in one calm sequence, never pops ----------
+   scene fades up and settles, then the header, kicker, title lines rise out of a mask, text, hint */
+.chapter--hero .chapter__title .line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.chapter--hero .chapter__title .line > span { display: block; }
+html:not(.no-webgl) .scene { opacity: 0; transform: scale(1.04); transition: opacity 1.4s var(--ease-out), transform 2.2s var(--ease-out); }
+.top, .hud, .foot,
+.chapter--hero .chapter__kicker, .chapter--hero .chapter__text, .chapter--hero .hint {
+  opacity: 0; transform: translateY(12px);
+  transition: opacity 0.9s var(--ease-out), transform 1.1s var(--ease-out);
+}
+.chapter--hero .chapter__title .line > span { transform: translateY(105%); transition: transform 1.1s var(--ease-out); }
+html.is-in .scene { opacity: 1; transform: none; }
+html.is-in .top, html.is-in .hud, html.is-in .foot,
+html.is-in .chapter--hero .chapter__kicker, html.is-in .chapter--hero .chapter__text, html.is-in .chapter--hero .hint { opacity: 1; transform: none; }
+html.is-in .chapter--hero .chapter__title .line > span { transform: none; }
+html.is-in .top { transition-delay: 0.35s; }
+html.is-in .chapter--hero .chapter__kicker { transition-delay: 0.45s; }
+html.is-in .chapter--hero .chapter__title .line:nth-child(1) > span { transition-delay: 0.55s; }
+html.is-in .chapter--hero .chapter__title .line:nth-child(2) > span { transition-delay: 0.65s; }
+html.is-in .chapter--hero .chapter__text { transition-delay: 0.85s; }
+html.is-in .chapter--hero .hint, html.is-in .hud, html.is-in .foot { transition-delay: 1.05s; }
+html.no-webgl .top, html.no-webgl .chapter--hero * { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .scene, .top, .hud, .foot, .chapter--hero *, .chapter--hero .chapter__title .line > span { transition: opacity 0.4s linear !important; transform: none !important; }
+}
+
+/* ---------- outro: out of the dark, the seal is pressed in, then the credits rise ---------- */
+.outro {
+  position: fixed; inset: 0; z-index: 4;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 48px var(--gutter); text-align: center;
+  visibility: hidden; pointer-events: none;
+}
+html.is-outro .outro { visibility: visible; pointer-events: auto; }
+html.is-outro .hud { opacity: 0; }
+.outro__seal { width: 120px; height: 120px; color: var(--cream); margin-bottom: 28px; overflow: visible; }
+.outro__seal-text { font: 600 9.5px var(--font-mono); letter-spacing: 2.4px; fill: currentColor; }
+.outro__name { margin: 0; font-size: clamp(44px, 5.4vw, 76px); font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+.outro__sub { margin: 10px 0 0; font: 500 13px var(--font-mono); color: #ff9a3c; letter-spacing: 0.04em; }
+.outro__by { margin: 28px 0 0; font-size: 16px; color: var(--cream); }
+.outro__tools { margin: 8px 0 0; font: 400 11px var(--font-mono); color: var(--cream-dim); letter-spacing: 0.04em; }
+.outro__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 32px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 18px;
+  border: 1px solid rgba(241, 232, 212, 0.22); border-radius: 20px; background: transparent;
+  font: 600 14px var(--font-ui); color: var(--cream); text-decoration: none; cursor: pointer;
+  transition: background 0.2s var(--ease-out), border-color 0.2s var(--ease-out), transform 0.16s var(--ease-out);
+}
+.btn:hover { background: rgba(241, 232, 212, 0.08); border-color: rgba(241, 232, 212, 0.4); }
+.btn:active { transform: scale(0.97); }
+.btn--primary { background: #ff9a3c; border-color: #ff9a3c; color: #1a0f05; }
+.btn--primary:hover { background: #ffab5c; border-color: #ffab5c; }
+.outro__legal { position: absolute; left: 50%; bottom: 20px; translate: -50% 0; width: min(92vw, 640px); margin: 0;
+  font-size: 11px; line-height: 1.5; color: rgba(241, 232, 212, 0.4); }
+.outro__legal a { color: inherit; }
+
+/* the reveal: seal pressed in like the stamps (big and faint → settles with a tiny overshoot), credits follow */
+.outro > * { opacity: 0; transform: translateY(10px); transition: opacity 0.7s var(--ease-out), transform 0.9s var(--ease-out); }
+.outro > .outro__legal { transform: none; }
+.outro > .outro__seal { transform: scale(1.35); transition: opacity 0.35s ease-out, transform 0.55s cubic-bezier(0.3, 1.4, 0.5, 1); }
+html.is-outro .outro > * { opacity: 1; transform: none; }
+html.is-outro .outro > .outro__seal { opacity: 0.92; }
+html.is-outro .outro__name { transition-delay: 0.45s; }
+html.is-outro .outro__sub { transition-delay: 0.55s; }
+html.is-outro .outro__by { transition-delay: 0.7s; }
+html.is-outro .outro__tools { transition-delay: 0.78s; }
+html.is-outro .outro__actions { transition-delay: 0.9s; }
+html.is-outro .outro__legal { transition-delay: 1.05s; }
+/* replay: a black curtain over everything while the story rewinds unseen */
+html.replaying .end-fade { opacity: 1 !important; z-index: 9; transition: opacity 0.45s ease-in; }
+@media (max-width: 768px) {
+  .outro__legal { position: static; translate: none; margin-top: 28px; }
+}
+.btn[hidden] { display: none; }

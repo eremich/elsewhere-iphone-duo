@@ -1,0 +1,6 @@
+node_modules
+dist
+.claude/
+reference/checks/
+.DS_Store
+*.log
