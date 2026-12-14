@@ -4,3 +4,5 @@ dist
 reference/checks/
 .DS_Store
 *.log
+
+.vercel
