@@ -13,7 +13,7 @@ const WARM = "#ffb070";
 const INK = "#1f3266";
 const BORDEAUX = "#7b1e2c";
 
-// ---------- UI style: "classic" (live) | "premium" (proposal, compared on /compare.html) ----------
+// ---------- UI style: "classic" | "premium" (live) ----------
 // premium: graphite ink instead of saturated navy, orange only for "now", mono only for document data,
 // an SF-like grotesk, four text styles, brighter secondary text, cards lifted by a hairline instead of tint
 export const UI_STYLE = "premium"; // "classic" | "premium"
