@@ -193,7 +193,9 @@ html.is-outro .hud { opacity: 0; }
 .btn {
   display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 18px;
   border: 1px solid rgba(241, 232, 212, 0.22); border-radius: 20px; background: transparent;
-  font: 600 14px var(--font-ui); color: var(--cream); text-decoration: none; cursor: pointer;
+  font: 600 14px/1 var(--font-ui); color: var(--cream); text-decoration: none; cursor: pointer;
+  /* trim the font's uneven ascender/descender space, so the cap height sits in the optical centre */
+  text-box: trim-both cap alphabetic;
   transition: background 0.2s var(--ease-out), border-color 0.2s var(--ease-out), transform 0.16s var(--ease-out);
 }
 .btn:hover { background: rgba(241, 232, 212, 0.08); border-color: rgba(241, 232, 212, 0.4); }
